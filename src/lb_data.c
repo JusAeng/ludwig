@@ -536,23 +536,23 @@ int lb_memcpy(lb_t * lb, tdpMemcpyKind flag) {
       lb->fprime = lb->target->fprime;
       
       if (flag == tdpMemcpyDeviceToHost) {
-#ifdef __NVCC__
-        /* Prefetch pages to CPU before host reads, then sync */
-        cudaMemLocation cpuLoc = {cudaMemLocationTypeHost, 0};
-        tdpAssert( cudaMemPrefetchAsync(lb->f,      nsz, cpuLoc, 0, NULL) );
-        tdpAssert( cudaMemPrefetchAsync(lb->fprime, nsz, cpuLoc, 0, NULL) );
-#endif
+// #ifdef __NVCC__
+//         /* Prefetch pages to CPU before host reads, then sync */
+//         cudaMemLocation cpuLoc = {cudaMemLocationTypeHost, 0};
+//         tdpAssert( cudaMemPrefetchAsync(lb->f,      nsz, cpuLoc, 0, NULL) );
+//         tdpAssert( cudaMemPrefetchAsync(lb->fprime, nsz, cpuLoc, 0, NULL) );
+// #endif
         tdpAssert( tdpDeviceSynchronize() );
       }
       else if (flag == tdpMemcpyHostToDevice) {
-#ifdef __NVCC__
-        /* Prefetch pages back to GPU before kernel runs */
-        int device = 0;
-        tdpAssert( tdpGetDevice(&device) );
-        cudaMemLocation gpuLoc = {cudaMemLocationTypeDevice, device};
-        tdpAssert( cudaMemPrefetchAsync(lb->f,      nsz, gpuLoc, 0, NULL) );
-        tdpAssert( cudaMemPrefetchAsync(lb->fprime, nsz, gpuLoc, 0, NULL) );
-#endif
+// #ifdef __NVCC__
+//         /* Prefetch pages back to GPU before kernel runs */
+//         int device = 0;
+//         tdpAssert( tdpGetDevice(&device) );
+//         cudaMemLocation gpuLoc = {cudaMemLocationTypeDevice, device};
+//         tdpAssert( cudaMemPrefetchAsync(lb->f,      nsz, gpuLoc, 0, NULL) );
+//         tdpAssert( cudaMemPrefetchAsync(lb->fprime, nsz, gpuLoc, 0, NULL) );
+// #endif
         tdpAssert( tdpDeviceSynchronize() );
       }
     }
@@ -648,15 +648,15 @@ static int lb_init(lb_t * lb) {
 
       /* Prefetch distribution data to GPU and advise preferred location */
       tdpAssert( tdpGetDevice(&device) );
-#ifdef __NVCC__
-      {
-        cudaMemLocation gpuLoc = {cudaMemLocationTypeDevice, device};
-        tdpAssert( cudaMemAdvise(lb->f,      fsz, cudaMemAdviseSetPreferredLocation, gpuLoc) );
-        tdpAssert( cudaMemAdvise(lb->fprime, fsz, cudaMemAdviseSetPreferredLocation, gpuLoc) );
-        tdpAssert( cudaMemPrefetchAsync(lb->f,      fsz, gpuLoc, 0, NULL) );
-        tdpAssert( cudaMemPrefetchAsync(lb->fprime, fsz, gpuLoc, 0, NULL) );
-      }
-#endif
+// #ifdef __NVCC__
+//       {
+//         cudaMemLocation gpuLoc = {cudaMemLocationTypeDevice, device};
+//         tdpAssert( cudaMemAdvise(lb->f,      fsz, cudaMemAdviseSetPreferredLocation, gpuLoc) );
+//         tdpAssert( cudaMemAdvise(lb->fprime, fsz, cudaMemAdviseSetPreferredLocation, gpuLoc) );
+//         tdpAssert( cudaMemPrefetchAsync(lb->f,      fsz, gpuLoc, 0, NULL) );
+//         tdpAssert( cudaMemPrefetchAsync(lb->fprime, fsz, gpuLoc, 0, NULL) );
+//       }
+// #endif
     }
     else {
       /* Explicit: separate device struct and data arrays with tdpMemcpy */
